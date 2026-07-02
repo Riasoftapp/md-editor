@@ -6,24 +6,23 @@
 
 ## Son Durum
 
-Visual modernization tamamlandı. Son commit: `3759594` — "Gorsel iyilestirme: modern UI, Inter font, yeni renk paleti"
+v1.0.0 release hazır. Son commit: `efa96cd` — "5 dil dosyasi (fr,de,es,it,la) + EN reset button + lang validator test + settings modal dil destegi"
 
 ## Yapılanlar (Özet)
 
 1. **Tauri v2 + Vite + Rust** proje iskeleti kuruldu, çalışıyor
-2. **Rust backend** (6 komut): `fn_read_file`, `fn_write_file`, `fn_import_folder`, `fn_export_zip`, `fn_read_config`, `fn_write_config`
-3. **Editor/Viewer modu**: Kontrol çubuğunda combo kutusu ile geçiş
-4. **Viewer mode**: Editor/resizer/toolbar gizlenir, preview tam ekran, alt köşede badge
-5. **Config**: `%APPDATA%/md-editor/md-editor.ini` — varsayılan mod `viewer`
-6. **Drag & Drop**: `.md`/`.txt` dosyaları Tauri `onDragDropEvent` ile açılır
-7. **Build**: `tauri build` ile ~9.5 MB portable exe + MSI/NSIS installer üretir
-8. **Görsel Modernizasyon (son commit)**:
-   - Inter font (Google Fonts) + JetBrains Mono
-   - Lucide icons CDN
-   - Modern renk paleti (slate/blue tabanlı)
-   - `border-radius`, `box-shadow`, `transition` iyileştirmeleri
-   - Sidebar, tab bar, toolbar, kontroller yeniden stillendirildi
-   - Preview markdown stilleri modernize edildi
+2. **Rust backend** (8 komut): `fn_read_file`, `fn_write_file`, `fn_import_folder`, `fn_export_zip`, `fn_read_config`, `fn_write_config`, `fn_get_config_dir`, `fn_open_url`
+3. **Editor/Viewer modu**: İki buton (Viewer/Edit) ile geçiş, aktif stil
+4. **Viewer mode**: Editor/resizer/toolbar/findbar gizlenir, preview tam ekran, alt köşede badge
+5. **Config**: `md-editor.ini` — exe dizininde (portable), `[General]` StartupType + Language
+6. **Drag & Drop**: `.md`/`.txt` dosyaları Tauri `getCurrentWindow().onDragDropEvent()` ile açılır
+7. **Build**: `tauri build` ile ~9.5 MB portable exe + MSI/NSIS installer
+8. **Multi-Language**: 6 dil (EN built-in + TR, FR, DE, ES, IT, LA .lang files), Settings'te Browse ile yükleme, EN reset butonu
+9. **Settings modal**: Startup Mode radio + Language text input + Browse/EN butonları
+10. **About modal**: App adı, v1.0.0, açıklama, riasoft.net linki
+11. **Help**: riasoft.net/help/md-editor açar (`webbrowser` crate)
+12. **Lang validator test**: `npm run test:lang` — tüm .lang dosyalarındaki key'leri doğrular
+13. **README**: EN/TR/LA ayrı ayrı dokümantasyon
 
 ## Mimari
 
@@ -44,8 +43,12 @@ Visual modernization tamamlandı. Son commit: `3759594` — "Gorsel iyilestirme:
 - CSP: `cdn.jsdelivr.net` ve `cdnjs.cloudflare.com` izinli
 - Pencere: 1200x800, yeniden boyutlanabilir
 
+### Config (`tauri.conf.json`)
+- CSP: `cdn.jsdelivr.net` ve `cdnjs.cloudflare.com` izinli
+- Pencere: 1200x800, yeniden boyutlanabilir
+
 ### Bağımlılıklar
-- Rust: tauri 2, tauri-plugin-dialog 2, serde, zip 2, time pinned "=0.3.36"
+- Rust: tauri 2, tauri-plugin-dialog 2, serde, zip 2, time pinned "=0.3.36", webbrowser 1
 - npm: @tauri-apps/api ^2, @tauri-apps/plugin-dialog ^2, vite ^6
 
 ## Proje Yapısı
@@ -55,7 +58,17 @@ index.html              — Tek sayfa frontend (HTML/CSS/JS)
 vite.config.js          — Vite yapılandırması
 package.json            — npm script'leri
 README.md               — Fork dokümantasyonu, build talimatları
+README.tr.md            — Türkçe dokümantasyon
+README.la.md            — Latince dokümantasyon
 AGENTS.md               ← Bu dosya
+md-editor-tr.lang       — Türkçe dil dosyası
+md-editor-fr.lang       — Fransızca dil dosyası
+md-editor-de.lang       — Almanca dil dosyası
+md-editor-es.lang       — İspanyolca dil dosyası
+md-editor-it.lang       — İtalyanca dil dosyası
+md-editor-la.lang       — Latince dil dosyası
+tests/
+└── validate-lang.mjs   — Dil dosyası doğrulayıcı
 src-tauri/
 ├── Cargo.toml          — Rust bağımlılıkları
 ├── tauri.conf.json     — Tauri app/config yapılandırması
@@ -85,17 +98,5 @@ npm run build           # Sadece frontend build
 
 ## Sıradaki (Planlanan)
 
-- [x] Emoji ikonları Lucide SVG ile değiştir (data-lucide attribute)
-  - menuToggleBtn: `☰` → `menu`
-  - themeToggleBtn: `🎨` → `palette`
-  - findReplaceCloseBtn: `×` → `x`
-  - searchCloseBtn: `×` → `x`
-  - sidebarToggleBtn: `<`/`>` → `chevron-left`/`chevron-right`
-  - close-tab-btn: `×` → `x` (dinamik)
-  - pin-note-btn: `📌` → `pin`/`pin-off` (dinamik, pinned durumuna göre)
-- [x] İkon boyutları standardize edildi: CSS `i[data-lucide] { width:16px; height:16px }` ile tüm ikonlar aynı boyut
-- [x] Sidebar collapsed toggle pozisyonu düzeltildi: `top: 58px`, `box-shadow`, `z-index` ayarlandı
-- [x] Flexbox düzeni: butonlar `display:inline-flex` ile ikonları ortalar
-- [x] Spacing, shadow, border-radius, transition detay iyileştirmeleri
 - [ ] Test ekle (frontend lint vs.)
 - [ ] GitHub'a push, release oluştur
