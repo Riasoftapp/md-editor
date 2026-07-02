@@ -6,7 +6,7 @@
 
 ## Son Durum
 
-v1.0.0 release hazır. Son commit: `efa96cd` — "5 dil dosyasi (fr,de,es,it,la) + EN reset button + lang validator test + settings modal dil destegi"
+v1.0.0 release hazır. Son commit: `d7ffee0` — "README: EN/TR/LA dokumantasyon + AGENTS.md guncelleme"
 
 ## Yapılanlar (Özet)
 
@@ -33,15 +33,11 @@ v1.0.0 release hazır. Son commit: `efa96cd` — "5 dil dosyasi (fr,de,es,it,la)
 - Lucide icons (CDN'den)
 
 ### Backend (`src-tauri/src/lib.rs`)
-- 6 Tauri komutu, `fn_` prefix
+- 8 Tauri komutu, `fn_` prefix
 - Özel config okuma/yazma (INI formatı)
 - ZIP export (zip crate)
 - Folder import (rekürsif walk)
 - `#[cfg_attr(mobile, tauri::mobile_entry_point)]` mevcut
-
-### Config (`tauri.conf.json`)
-- CSP: `cdn.jsdelivr.net` ve `cdnjs.cloudflare.com` izinli
-- Pencere: 1200x800, yeniden boyutlanabilir
 
 ### Config (`tauri.conf.json`)
 - CSP: `cdn.jsdelivr.net` ve `cdnjs.cloudflare.com` izinli
@@ -91,7 +87,7 @@ npm run build           # Sadece frontend build
 ## Kod Kuralları (Projeye Özel)
 
 - Tüm Rust komutları `fn_` prefix
-- Config INI formatı, `%APPDATA%/md-editor/md-editor.ini`
+- Config INI formatı, `md-editor.ini` — exe dizininde (portable)
 - Varsayılan mod: `viewer`
 - CSP ayarlarına yeni CDN eklenirse `tauri.conf.json` güncellenmeli
 - `index.html` tek dosya frontend (tüm CSS/JS inline)
