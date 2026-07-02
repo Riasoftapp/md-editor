@@ -461,23 +461,24 @@
             </div>
             <div class="settings-body">
                 <div class="settings-group">
-                    <h3>Startup Mode</h3>
+                    <h3 data-lang-key="settings.startup_mode">Startup Mode</h3>
                     <div class="settings-row">
-                        <label><input type="radio" name="startupMode" value="viewer"> Viewer</label>
-                        <label><input type="radio" name="startupMode" value="editor"> Editor</label>
+                        <label><input type="radio" name="startupMode" value="viewer"> <span data-lang-key="viewer.btn">Viewer</span></label>
+                        <label><input type="radio" name="startupMode" value="editor"> <span data-lang-key="editor.btn">Editor</span></label>
                     </div>
                 </div>
                 <div class="settings-group">
-                    <h3>Language</h3>
+                    <h3 data-lang-key="settings.language">Language</h3>
                     <div class="settings-lang-select">
                         <input id="settingsLangInput" type="text" readonly data-value="english" title="English (built-in)">
-                        <button id="settingsLangBrowseBtn">Browse...</button>
+                        <button id="settingsLangResetBtn" title="Reset to English">EN</button>
+                        <button id="settingsLangBrowseBtn" data-lang-key="settings.browse">Browse...</button>
                     </div>
                 </div>
             </div>
             <div class="settings-footer">
-                <button id="settingsCancelBtn">Cancel</button>
-                <button id="settingsApplyBtn">Apply</button>
+                <button id="settingsCancelBtn" data-lang-key="settings.cancel">Cancel</button>
+                <button id="settingsApplyBtn" data-lang-key="settings.apply">Apply</button>
             </div>
         </div>
     </div>
@@ -1541,7 +1542,7 @@
         function applyLanguage() {
             document.title = t('app.title');
             document.getElementById('menuToggleBtn').textContent = t('menu.btn');
-            document.querySelectorAll('.menu-item').forEach(el => {
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
                 const key = el.dataset.langKey;
                 if (key) el.textContent = t(key);
             });
@@ -1605,6 +1606,7 @@
         const settingsCancelBtn = document.getElementById('settingsCancelBtn');
         const settingsApplyBtn = document.getElementById('settingsApplyBtn');
         const settingsLangInput = document.getElementById('settingsLangInput');
+        const settingsLangResetBtn = document.getElementById('settingsLangResetBtn');
         const settingsLangBrowseBtn = document.getElementById('settingsLangBrowseBtn');
 
         function openSettings() {
@@ -1628,14 +1630,23 @@
         });
 
         settingsLangBrowseBtn.addEventListener('click', async () => {
+            let selected;
             try {
-                const selected = await open({
+                selected = await open({
                     filters: [{ name: 'Language Files', extensions: ['lang'] }],
                     multiple: false,
                 });
-                if (!selected) return;
-                const filePath = selected;
-                const fileName = filePath.split('\\').pop().split('/').pop();
+            } catch (e) {
+                await message(String(e), { kind: 'error' });
+                return;
+            }
+            if (!selected) return;
+            let filePath = selected;
+            if (typeof filePath !== 'string' && filePath.path) {
+                filePath = filePath.path;
+            }
+            const fileName = filePath.split('\\').pop().split('/').pop();
+            try {
                 const configDir = await invoke('fn_get_config_dir');
                 const destPath = configDir + '/' + fileName;
                 const content = await invoke('fn_read_file', { path: filePath });
@@ -1644,8 +1655,14 @@
                 settingsLangInput.dataset.value = fileName;
                 settingsLangInput.title = destPath;
             } catch (e) {
-                await message('Error loading language file: ' + e, { kind: 'error' });
+                await message(String(e), { kind: 'error' });
             }
+        });
+
+        settingsLangResetBtn.addEventListener('click', () => {
+            settingsLangInput.value = 'English';
+            settingsLangInput.dataset.value = 'english';
+            settingsLangInput.title = 'English (built-in)';
         });
 
         settingsApplyBtn.addEventListener('click', async () => {

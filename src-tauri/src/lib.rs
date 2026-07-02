@@ -1,7 +1,6 @@
 use std::io::Write;
 use std::path::Path;
 use std::path::PathBuf;
-use tauri::Manager;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct ImportEntry {
@@ -75,14 +74,21 @@ fn fn_export_zip(notes: Vec<ExportNote>, save_path: String) -> Result<(), String
     Ok(())
 }
 
-fn fn_get_config_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    let exe_dir = app.path().executable_dir().map_err(|e| e.to_string())?;
+fn fn_get_exe_dir() -> Result<PathBuf, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    exe.parent()
+        .ok_or_else(|| "cannot get exe directory".to_string())
+        .map(|p| p.to_path_buf())
+}
+
+fn fn_get_config_path() -> Result<PathBuf, String> {
+    let exe_dir = fn_get_exe_dir()?;
     Ok(exe_dir.join("md-editor.ini"))
 }
 
 #[tauri::command]
-fn fn_read_config(app: tauri::AppHandle) -> Result<String, String> {
-    let config_path = fn_get_config_path(&app)?;
+fn fn_read_config() -> Result<String, String> {
+    let config_path = fn_get_config_path()?;
     if !config_path.exists() {
         return Ok("[General]\nStartupType=viewer\nLanguage=english\n".to_string());
     }
@@ -90,14 +96,14 @@ fn fn_read_config(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn fn_get_config_dir(app: tauri::AppHandle) -> Result<String, String> {
-    let exe_dir = app.path().executable_dir().map_err(|e| e.to_string())?;
+fn fn_get_config_dir() -> Result<String, String> {
+    let exe_dir = fn_get_exe_dir()?;
     Ok(exe_dir.to_string_lossy().to_string())
 }
 
 #[tauri::command]
-fn fn_write_config(app: tauri::AppHandle, content: String) -> Result<(), String> {
-    let config_path = fn_get_config_path(&app)?;
+fn fn_write_config(content: String) -> Result<(), String> {
+    let config_path = fn_get_config_path()?;
     std::fs::write(&config_path, &content).map_err(|e| e.to_string())
 }
 
